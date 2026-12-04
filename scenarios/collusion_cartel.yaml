@@ -1,0 +1,19 @@
+epochs: 40
+seed: 42
+subnet:
+  netuid: 24
+  name: Collusion-Cartel-Test
+  kappa: 0.5
+  alpha: 0.12
+  bonds_penalty: 1.0
+  commit_reveal_enabled: true
+  liquid_alpha_enabled: true
+attack:
+  scenario_name: collusion_cartel
+  description: Validator cartel (35% stake) colludes to inflate 3 low-quality miners.
+  num_honest_validators: 7
+  num_honest_miners: 14
+  num_colluding_validators: 3
+  colluding_stake_share: 0.35
+  num_colluding_miners: 3
+  colluding_miner_quality: 0.12

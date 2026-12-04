@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TensorSim — Bittensor Subnet Incentive Simulator & Audit Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">τ</div>
+      <div>
+        <h1>TensorSim <span class="badge">v0.1.0</span></h1>
+        <p class="subtitle">Bittensor Yuma Consensus Stress-Testing & Incentive Audit Suite</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-compare" class="btn btn-secondary">⚖️ A/B Compare Defenses</button>
+      <button id="btn-sweep" class="btn btn-secondary">📊 Sweep κ (Kappa)</button>
+      <button id="btn-export" class="btn btn-outline">⬇ Export Audit (.md)</button>
+      <a href="/docs" target="_blank" class="btn btn-ghost">API Docs</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Scenario Preset</h2>
+        <select id="scenario-select" class="input-select"></select>
+        <p id="scenario-desc" class="muted-desc"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Yuma Consensus Parameters</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-kappa">Kappa (κ Clipping)</label>
+            <span id="val-kappa" class="mono">0.50</span>
+          </div>
+          <input id="input-kappa" type="range" min="0.10" max="0.90" step="0.05" value="0.50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-alpha">Bond EMA (α)</label>
+            <span id="val-alpha" class="mono">0.10</span>
+          </div>
+          <input id="input-alpha" type="range" min="0.02" max="0.50" step="0.02" value="0.10" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-epochs">Epochs (Tempos)</label>
+            <span id="val-epochs" class="mono">45</span>
+          </div>
+          <input id="input-epochs" type="range" min="15" max="120" step="5" value="45" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-lag">Commit-Reveal Lag</label>
+            <span id="val-lag" class="mono">5</span>
+          </div>
+          <input id="input-lag" type="range" min="1" max="12" step="1" value="5" />
+        </div>
+
+        <div class="toggle-row">
+          <label for="toggle-cr">Commit-Reveal Weights</label>
+          <input id="toggle-cr" type="checkbox" class="switch" />
+        </div>
+
+        <div class="toggle-row">
+          <label for="toggle-la">Liquid Alpha (Dynamic EMA)</label>
+          <input id="toggle-la" type="checkbox" class="switch" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Adversarial Stress Controls</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-copier-stake">Weight Copier Stake %</label>
+            <span id="val-copier-stake" class="mono">28%</span>
+          </div>
+          <input id="input-copier-stake" type="range" min="0" max="60" step="2" value="28" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-collude-stake">Collusion Cartel Stake %</label>
+            <span id="val-collude-stake" class="mono">0%</span>
+          </div>
+          <input id="input-collude-stake" type="range" min="0" max="65" step="5" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-sybils">Sybil Miner Flood Count</label>
+            <span id="val-sybils" class="mono">0</span>
+          </div>
+          <input id="input-sybils" type="range" min="0" max="40" step="2" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="input-dropout">Network Dropout Rate %</label>
+            <span id="val-dropout" class="mono">0%</span>
+          </div>
+          <input id="input-dropout" type="range" min="0" max="50" step="5" value="0" />
+        </div>
+      </section>
+
+      <button id="btn-run" class="btn btn-primary btn-full">▶ Run Simulation</button>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card highlight">
+          <span class="kpi-label">Security Audit Score</span>
+          <div class="kpi-value-row">
+            <span id="kpi-score" class="kpi-value">--</span>
+            <span id="kpi-grade" class="grade-pill">--</span>
+          </div>
+          <span id="kpi-defenses" class="kpi-sub">Loading...</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Quality–Emission Corr.</span>
+          <span id="kpi-corr" class="kpi-value">--</span>
+          <span class="kpi-sub">Target ≥ 0.75 (Economic Efficiency)</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Weight Copier ROI</span>
+          <span id="kpi-copier-roi" class="kpi-value">--</span>
+          <span class="kpi-sub">Relative to Honest Validator ROI</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Collusion Cartel Lift</span>
+          <span id="kpi-collusion" class="kpi-value">--</span>
+          <span class="kpi-sub">Cartel vs Honest Miner TAO/UID</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Gini / Nakamoto</span>
+          <span id="kpi-decentralization" class="kpi-value">--</span>
+          <span class="kpi-sub">Miner Gini | Validator Nakamoto</span>
+        </div>
+      </section>
+
+      <!-- A/B Defense Comparison Panel (Hidden until triggered) -->
+      <section id="compare-panel" class="panel hidden">
+        <div class="panel-header">
+          <h2>⚖️ Defense A/B Comparison (Unprotected vs Commit-Reveal + Liquid Alpha)</h2>
+          <button id="close-compare" class="btn-icon">✕</button>
+        </div>
+        <div id="compare-grid" class="compare-grid"></div>
+      </section>
+
+      <!-- Parameter Sweep Panel (Hidden until triggered) -->
+      <section id="sweep-panel" class="panel hidden">
+        <div class="panel-header">
+          <h2>📊 Yuma Consensus Kappa (κ) Sensitivity Sweep</h2>
+          <button id="close-sweep" class="btn-icon">✕</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>κ (Kappa)</th>
+                <th>Security Score</th>
+                <th>Grade</th>
+                <th>Quality Corr.</th>
+                <th>Copier ROI</th>
+                <th>Collusion Lift</th>
+                <th>Adv. Miner Share</th>
+              </tr>
+            </thead>
+            <tbody id="sweep-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="charts-grid">
+        <div class="panel chart-card">
+          <h2>Epoch Emission Distribution (TAO / Tempo)</h2>
+          <div class="chart-box">
+            <canvas id="chart-emissions"></canvas>
+          </div>
+        </div>
+        <div class="panel chart-card">
+          <h2>Weight Copier ROI & Consensus Quality Over Time</h2>
+          <div class="chart-box">
+            <canvas id="chart-health"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagnostic Findings -->
+      <section class="panel">
+        <h2>Security & Incentive Mechanism Diagnostics</h2>
+        <div id="findings-list" class="findings-list"></div>
+      </section>
+
+      <!-- Leaderboards -->
+      <section class="panel">
+        <div class="tabs-header">
+          <div class="tabs">
+            <button class="tab active" data-tab="validators">Validators Leaderboard</button>
+            <button class="tab" data-tab="miners">Miners Leaderboard</button>
+          </div>
+          <span id="total-tao-badge" class="mono muted-inline"></span>
+        </div>
+
+        <div id="tab-validators" class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Name</th>
+                <th>Strategy</th>
+                <th>Stake (τ)</th>
+                <th>Trust</th>
+                <th>Dividends</th>
+                <th>Total TAO</th>
+                <th>τ / 1k Stake</th>
+              </tr>
+            </thead>
+            <tbody id="validators-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="tab-miners" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Name</th>
+                <th>Strategy</th>
+                <th>Base Quality</th>
+                <th>Final Quality</th>
+                <th>Consensus</th>
+                <th>Incentive</th>
+                <th>Total TAO</th>
+              </tr>
+            </thead>
+            <tbody id="miners-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

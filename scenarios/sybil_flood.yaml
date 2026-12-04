@@ -1,0 +1,16 @@
+epochs: 40
+seed: 42
+subnet:
+  netuid: 31
+  name: Sybil-Flood-StressTest
+  kappa: 0.5
+  alpha: 0.1
+  commit_reveal_enabled: true
+  liquid_alpha_enabled: false
+attack:
+  scenario_name: sybil_flood
+  description: 20 low-effort Sybil miners flood the UID table to farm emissions.
+  num_honest_validators: 8
+  num_honest_miners: 12
+  num_sybil_miners: 20
+  sybil_miner_quality: 0.14

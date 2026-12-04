@@ -1,0 +1,17 @@
+epochs: 45
+seed: 42
+subnet:
+  netuid: 55
+  name: High-Latency-Dropout-Test
+  kappa: 0.5
+  alpha: 0.15
+  commit_reveal_enabled: true
+  liquid_alpha_enabled: true
+attack:
+  scenario_name: network_stress
+  description: 25% epoch timeout/dropout rate combined with weight copiers.
+  num_honest_validators: 8
+  num_honest_miners: 16
+  num_weight_copiers: 2
+  weight_copier_stake_share: 0.20
+  network_dropout_rate: 0.25

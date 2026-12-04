@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local env & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Generated reports & local demo assets
+*.audit.md
+*.audit.json
+demo/
+
+

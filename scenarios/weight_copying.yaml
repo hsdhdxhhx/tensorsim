@@ -1,0 +1,18 @@
+epochs: 45
+seed: 42
+subnet:
+  netuid: 18
+  name: WeightCopy-StressTest
+  kappa: 0.5
+  alpha: 0.1
+  commit_reveal_enabled: false
+  commit_reveal_lag: 5
+  liquid_alpha_enabled: false
+  miner_quality_drift: 0.10
+attack:
+  scenario_name: weight_copying
+  description: Free-riding validators holding 28% stake copy top validator weights every epoch.
+  num_honest_validators: 7
+  num_honest_miners: 16
+  num_weight_copiers: 3
+  weight_copier_stake_share: 0.28
